@@ -36,39 +36,19 @@ usage: main_cli.py [-h] [--gui]
 ## Optional arguments
 
 - `-h` / `--help`: Show help message
-- --gui: Run with the graphical user interface
+- `--gui`: Run with the graphical user interface
 - `--participant_label`: This argument can be used to indicate which specific participant(s) in the BIDS directory should be analyzed. The given label(s) should correspond to the sub-<participant_label> as described in the BIDS specification. Label matching is case-insensitive and \'sub-\' prefixes in any of the labels will be ignored.  
 If this parameter is not provided then all subjects will be analyzed. Multiple participants can be specified with a space separated list.
-- `--subset_search_pattern`: This argument can be used to ensure that a specific text has to occur in the\n'
-                             '(data) subset name for it to be analyzed. The pattern could be part of a BIDS\n'
-                             'compliant folder name (e.g. \'task-ccep_run-01\'). The search is case-insensitive.\n'
-                             'If this parameter is not provided then all the data subset(s) that are found will be\n'
-                             'analyzed. Multiple search patterns can be specified with a space separated list.\n\n',
-                        nargs="+")
-    parser.add_argument('--format_extension',
-                        help='Can be used to limit the data format(s) to include. The format(s) should be specified\n'
-                             'by their extension (e.g. \'.edf\'). If this parameter is not provided, then by default\n'
-                             'the European Data Format (\'.edf\'), BrainVision (\'.vhdr\', \'.vmrk\', \'.eeg\')\n'
-                             'and MEF3 (\'.mefd\') formats will be included. Multiple formats can be specified\n'
-                             'with a space separated list.\n\n',
-                        nargs="+")
-    parser.add_argument('--config_filepath',
-                        help='Configures the app according to the settings in the JSON configuration file\n\n')
-    parser.add_argument('--apply_bids_validator',
-                        help='Apply the BIDS data-set validation\n\n',
-                        action='store_true')
-    parser.add_argument('--preproc_prioritize_speed',
-                        help='Prioritize preprocessing for speed rather than for memory. By default, while preprocessing,\n'
-                             'priority is given to use as little memory as possible, which can require channel-data to be\n'
-                             'retrieved twice, taking longer. This flag allows the preprocessing to keep channel-data\n'
-                             'in memory, requiring much more memory at it''s peak, but speeding up the process.\n\n',
-                        action='store_true')
-    parser.add_argument('--high_pass',
-                        help='Perform high-pass filtering (with a cut-off at 0.50Hz) before detection and visualization.\n'
-                             'Note: If a configuration file is provided, then this command-line argument will overrule the\n'
-                             '      high-pass setting in the configuration file\n\n',
-                        action='store_true')
-    parser.add_argument('--early_reref',
+- `--subset_search_pattern`: This argument can be used to ensure that a specific text has to occur in the (data) subset name for it to be analyzed. The pattern could be part of a BID compliant folder name (e.g. \'task-ccep_run-01\'). The search is case-insensitive.  
+If this parameter is not provided then all the data subset(s) that are found will be analyzed. Multiple search patterns can be specified with a space separated list.
+- `--format_extension`: Can be used to limit the data format(s) to include. The format(s) should be specified by their extension (e.g. \'.edf\'). If this parameter is not provided, then by default the European Data Format (\'.edf\'), BrainVision (\'.vhdr\', \'.vmrk\', \'.eeg\') and MEF3 (\'.mefd\') formats will be included. Multiple formats can be specified with a space separated list.
+- `--config_filepath`: Configures the app according to the settings in the JSON configuration file
+- `--apply_bids_validator`: Apply the BIDS data-set validation
+- `--preproc_prioritize_speed`: Prioritize preprocessing for speed rather than for memory. By default, while preprocessing, priority is given to use as little memory as possible, which can require channel-data to be retrieved twice, taking longer. This flag allows the preprocessing to keep channel-data in memory, requiring much more memory at it's peak, but speeding up the process.
+- `--high_pass`: Perform high-pass filtering (with a cut-off at 0.50Hz) before detection and visualization.
+   Note: If a configuration file is provided, then this command-line argument will overrule the high-pass setting in the configuration file
+
+'--early_reref',
                         help='Perform early re-referencing (before line-noise removal) as part of the processing\n'
                              'preceding detection and visualization. The options are:\n'
                              '      - CAR          = Common Average Re-referencing (e.g. \'--early_reref CAR\')\n'
@@ -123,3 +103,65 @@ If this parameter is not provided then all subjects will be analyzed. Multiple p
                         action='version',
                         version='ER-Detect version {}'.format(__version__))
     args = parser.parse_args()
+
+
+# JSON input configuration file
+
+From the command-line, a JSON file can be passed using the `--config_filepath [JSON_FILEPATH]` parameter to adjust the preprocessing, the evoked response detection and the visualization settings. An example JSON containing the standard settings looks as follows:
+
+```
+{
+    "preprocess": {
+        "high_pass":                        false,
+        "line_noise_removal":               "off",
+    },
+
+    "trials": {
+        "trial_epoch":                      [-1.0,        2.0],
+        "out_of_bounds_handling":           "first_last_only",
+        "baseline_epoch":                   [-0.5,      -0.02],
+        "baseline_norm":                    "median",
+        "concat_bidirectional_pairs":       true,
+        "minimum_stimpair_trials":          5
+    },
+
+    "channels": {
+        "measured_types":                   ["ECOG", "SEEG", "DBS"],
+        "stim_types":                       ["ECOG", "SEEG", "DBS"]
+    },
+
+    "metrics": {
+        "cross_proj": {
+            "enabled":                      true,
+            "epoch":                        [ 0.012,     0.09]
+        },
+        "waveform": {
+            "enabled":                      true,
+            "epoch":                        [ 0.012,     0.09],
+            "bandpass":                     [ 10,          30]
+        }
+    },
+
+    "detection": {
+        "negative":                         true,
+        "positive":                         false,
+        "peak_search_epoch":                [ 0,          0.5],
+        "response_search_epoch":            [ 0.009,     0.09],
+        "method":                           "std_base",
+        "std_base": {
+            "baseline_epoch":               [-1,         -0.1],
+            "baseline_threshold_factor":    3.4
+        }
+    },
+
+    "visualization": {
+        "negative":                         true,
+        "positive":                         false,
+        "x_axis_epoch":                     [-0.2,        1.0],
+        "blank_stim_epoch":                 [-0.015,   0.0025],
+        "generate_electrode_images":        true,
+        "generate_stimpair_images":         true,
+        "generate_matrix_images":           true
+    }
+}
+```
