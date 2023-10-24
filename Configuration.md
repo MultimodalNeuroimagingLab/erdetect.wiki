@@ -29,7 +29,7 @@ usage: main_cli.py [-h] [--gui]
                    bids_dir output_dir
 ```
 
-## Required arguments:
+## Required arguments
 - `bids_dir`: The directory with the input dataset formatted according to the BIDS standard.
 - `output_dir`: The directory where the output files should be stored. If you are running group level analysis this folder should be prepopulated with the results of the participant level analysis.
 
