@@ -128,7 +128,8 @@ From the command-line, a JSON file can be passed using the `--config_filepath [J
         "method":                           "std_base",
         "std_base": {
             "baseline_epoch":               [-1,         -0.1],
-            "baseline_threshold_factor":    3.4
+            "baseline_threshold_factor":    3.4,
+            "baseline_minimum_std":         50
         }
     },
 
